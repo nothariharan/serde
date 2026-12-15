@@ -62,8 +62,13 @@ impl RenameRule {
             CamelCase => variant[..1].to_ascii_lowercase() + &variant[1..],
             SnakeCase => {
                 let mut snake = String::new();
-                for (i, ch) in variant.char_indices() {
-                    if i > 0 && ch.is_uppercase() {
+                let chars: Vec<char> = variant.chars().collect();
+                for (i, &ch) in chars.iter().enumerate() {
+                    let starts_word = i > 0
+                        && ch.is_uppercase()
+                        && (!chars[i - 1].is_uppercase()
+                            || chars.get(i + 1).map_or(false, |next| next.is_lowercase()));
+                    if starts_word {
                         snake.push('_');
                     }
                     snake.push(ch.to_ascii_lowercase());
